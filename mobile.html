@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0a0502"/>
+  <title>ColdMail.AI — Mobile Email Architect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet"/>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #0a0300;
+      --card: rgba(22, 12, 6, 0.95);
+      --card-bdr: rgba(255, 107, 43, 0.25);
+      --accent: #ff6b2b;
+      --accent-light: #ff9a5c;
+      --purple: #8b5cf6;
+      --text: #f8fafc;
+      --text-sub: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 75px;
+    }
+    /* Mobile Top App Bar */
+    .m-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(10, 3, 0, 0.92);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-bottom: 1px solid var(--card-bdr);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .m-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .m-logo span { color: var(--accent); }
+    .m-badge {
+      background: rgba(255, 107, 43, 0.15);
+      border: 1px solid rgba(255, 107, 43, 0.3);
+      color: var(--accent-light);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    .desktop-link {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Container & Tabs */
+    .m-container { padding: 16px; flex: 1; }
+    .m-section { display: none; }
+    .m-section.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Form Elements */
+    .m-card {
+      background: var(--card);
+      border: 1.5px solid var(--card-bdr);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    .m-card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .m-input-group { margin-bottom: 14px; }
+    .m-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .m-input, .m-select, .m-textarea {
+      width: 100%;
+      background: rgba(3, 7, 18, 0.7);
+      border: 1.5px solid rgba(255, 107, 43, 0.2);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .m-input:focus, .m-select:focus, .m-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    /* Preset Quick Chips */
+    .m-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .m-chip {
+      background: rgba(255, 107, 43, 0.1);
+      border: 1px solid rgba(255, 107, 43, 0.25);
+      color: #ffb88c;
+      padding: 6px 12px;
+      border-radius: 18px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .m-chip.selected {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Primary Generate Button */
+    .m-btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, #ff6b2b, #e05216);
+      color: #fff;
+      border: none;
+      padding: 15px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(255, 107, 43, 0.35);
+      margin-top: 10px;
+    }
+    .m-btn-primary:active { transform: scale(0.98); }
+
+    /* Output Card */
+    .m-output-box {
+      background: #030712;
+      border: 1.5px solid rgba(255, 107, 43, 0.3);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+    .m-action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .m-btn-sec {
+      background: rgba(255, 107, 43, 0.12);
+      border: 1px solid rgba(255, 107, 43, 0.3);
+      color: var(--accent-light);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+
+    /* Mobile Bottom Navigation Bar */
+    .m-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      background: rgba(10, 3, 0, 0.96);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--card-bdr);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 6px;
+      z-index: 1000;
+    }
+    .m-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-sub);
+      font-size: 11px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      cursor: pointer;
+      flex: 1;
+    }
+    .m-nav-item.active { color: var(--accent); }
+    .m-nav-icon { font-size: 18px; }
+
+    /* Toast Notification */
+    .m-toast {
+      position: fixed;
+      top: 65px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(16, 185, 129, 0.95);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 2000;
+    }
+    .m-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="m-header">
+    <div class="m-logo"><span>✉</span> ColdMail.AI</div>
+    <div class="m-badge">MOBILE MODE</div>
+    <a href="index.html" class="desktop-link">💻 Desktop</a>
+  </header>
+
+  <div id="m-toast" class="m-toast">✓ Email Copied!</div>
+
+  <div class="m-container">
+
+    <!-- TAB 1: FORM BUILDER -->
+    <section id="sec-build" class="m-section active">
+      <div class="m-card">
+        <div class="m-card-title"><span>👤</span> Personal Info</div>
+        <div class="m-input-group">
+          <label class="m-label">Your Name *</label>
+          <input id="mb-name" type="text" class="m-input" placeholder="e.g. Your Full Name"/>
+        </div>
+        <div class="m-input-group">
+          <label class="m-label">Degree &amp; Specialization *</label>
+          <input id="mb-degree" type="text" class="m-input" placeholder="e.g. B.Tech CSE, MBA Finance"/>
+        </div>
+        <div class="m-input-group">
+          <label class="m-label">College / University</label>
+          <input id="mb-college" type="text" class="m-input" placeholder="e.g. IIT Bombay, VIT Chennai"/>
+        </div>
+      </div>
+
+      <div class="m-card">
+        <div class="m-card-title"><span>🎯</span> Target Role & Company</div>
+        <div class="m-input-group">
+          <label class="m-label">Target Company *</label>
+          <input id="mb-company" type="text" class="m-input" placeholder="e.g. Wipro, Google, Microsoft"/>
+        </div>
+        <div class="m-input-group">
+          <label class="m-label">Role Title *</label>
+          <input id="mb-role" type="text" class="m-input" placeholder="e.g. Software Developer"/>
+        </div>
+        <div class="m-input-group">
+          <label class="m-label">Key Skills (Tap to pick)</label>
+          <div class="m-chips">
+            <span class="m-chip selected" onclick="toggleMChip(this)">TypeScript</span>
+            <span class="m-chip selected" onclick="toggleMChip(this)">JavaScript</span>
+            <span class="m-chip selected" onclick="toggleMChip(this)">PostgreSQL</span>
+            <span class="m-chip" onclick="toggleMChip(this)">React</span>
+            <span class="m-chip" onclick="toggleMChip(this)">Python</span>
+            <span class="m-chip" onclick="toggleMChip(this)">Node.js</span>
+            <span class="m-chip" onclick="toggleMChip(this)">Java</span>
+            <span class="m-chip" onclick="toggleMChip(this)">Data Science</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="m-btn-primary" onclick="generateMobileEmail()">
+        <span>✦</span> Generate Cold Email Now
+      </button>
+    </section>
+
+    <!-- TAB 2: PRESET TEMPLATES -->
+    <section id="sec-presets" class="m-section">
+      <div class="m-card">
+        <div class="m-card">
+        <div class="m-card-title"><span>⚡</span> Quick 1-Tap Templates</div>
+        <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 12px;">Fill your info in the Draft tab first, then tap a template to load it instantly:</p>
+        
+        <button class="m-btn-sec" style="width: 100%; margin-bottom: 10px; text-align: left;" onclick="loadPreset('sde')">
+          🚀 <strong>Software Developer — Professional Application</strong>
+          <div style="font-size: 11px; opacity: 0.8; margin-top: 3px;">Uses your name, degree &amp; target company</div>
+        </button>
+
+        <button class="m-btn-sec" style="width: 100%; margin-bottom: 10px; text-align: left;" onclick="loadPreset('intern')">
+          💻 <strong>Software / SDE Intern Application</strong>
+          <div style="font-size: 11px; opacity: 0.8; margin-top: 3px;">For CSE/IT students applying for internships</div>
+        </button>
+
+        <button class="m-btn-sec" style="width: 100%; margin-bottom: 10px; text-align: left;" onclick="loadPreset('referral')">
+          🤝 <strong>Employee Referral Outreach</strong>
+          <div style="font-size: 11px; opacity: 0.8; margin-top: 3px;">Polite outreach asking professionals for referral</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 3: OUTPUT RESULT -->
+    <section id="sec-result" class="m-section">
+      <div class="m-card">
+        <div class="m-card-title"><span>📨</span> Generated Cold Email</div>
+        <div class="m-input-group">
+          <label class="m-label">Subject Line</label>
+          <input id="m-out-subj" type="text" class="m-input" readonly placeholder="Subject will appear here after generation..."/>
+        </div>
+        <label class="m-label">Email Body</label>
+        <div id="m-out-body" class="m-output-box" style="color: rgba(148,163,184,0.6); font-style: italic;">Tap “Generate Cold Email Now” in the Draft tab to build your personalized email.</div>
+        
+        <div class="m-action-grid" style="margin-top: 12px;">
+          <button class="m-btn-sec" onclick="copyMEmail()">📋 Copy Text</button>
+          <a id="m-mailto" href="#" class="m-btn-sec" style="text-align: center;">✉️ Open Mail App</a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom Navigation Sheet -->
+  <nav class="m-bottom-nav">
+    <button id="nav-build" class="m-nav-item active" onclick="switchMTab('build')">
+      <span class="m-nav-icon">✍️</span>
+      <span>Draft</span>
+    </button>
+    <button id="nav-presets" class="m-nav-item" onclick="switchMTab('presets')">
+      <span class="m-nav-icon">⚡</span>
+      <span>Presets</span>
+    </button>
+    <button id="nav-result" class="m-nav-item" onclick="switchMTab('result')">
+      <span class="m-nav-icon">📨</span>
+      <span>Result</span>
+    </button>
+  </nav>
+
+  <script>
+    function showMToast(msg) {
+      const t = document.getElementById('m-toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function switchMTab(tabId) {
+      document.querySelectorAll('.m-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.m-nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('sec-' + tabId)?.classList.add('active');
+      document.getElementById('nav-' + tabId)?.classList.add('active');
+    }
+
+    function toggleMChip(el) {
+      el.classList.toggle('selected');
+    }
+
+    function getSelectedSkills() {
+      const skills = [];
+      document.querySelectorAll('.m-chip.selected').forEach(c => skills.push(c.textContent.trim()));
+      return skills.join(', ');
+    }
+
+    async function generateMobileEmail() {
+      const name    = document.getElementById('mb-name').value.trim();
+      const degree  = document.getElementById('mb-degree').value.trim();
+      const college = document.getElementById('mb-college').value.trim();
+      const company = document.getElementById('mb-company').value.trim();
+      const role    = document.getElementById('mb-role').value.trim();
+      const achievement = document.getElementById('mb-achievement')?.value.trim() || '';
+      const skills  = getSelectedSkills();
+
+      // Validate required fields
+      if (!name) { showMToast('⚠️ Please enter your name'); return; }
+      if (!degree) { showMToast('⚠️ Please enter your degree'); return; }
+      if (!company) { showMToast('⚠️ Please enter a target company'); return; }
+      if (!role) { showMToast('⚠️ Please enter the role you\'re applying for'); return; }
+
+      const subj = `${role} Application — ${name}${college ? ' | ' + college : ''}`;
+      document.getElementById('m-out-subj').value = subj;
+
+      const bodyBox = document.getElementById('m-out-body');
+      bodyBox.style.fontStyle = 'normal';
+      bodyBox.style.color = '';
+      bodyBox.textContent = '✨ Generating your personalized email...';
+
+      // Try AI call if API Key present
+      let finalMail = '';
+      const key = (typeof APP_CONFIG !== 'undefined' ? APP_CONFIG.GK : '') || localStorage.getItem('cm_user_api_key') || '';
+      let wasAI = false;
+      
+      if (key) {
+        try {
+          const achLine = achievement ? `\nKey achievement: ${achievement}` : '';
+          const skillLine = skills ? `Key skills: ${skills}` : '';
+          const prompt = `Write a professional cold email from ${name} (${degree}${college ? ' from ' + college : ''}) to the Hiring Manager at ${company} applying for ${role}. ${skillLine}${achLine}\n\nRequirements:\n- 150-180 words\n- Direct opener (no 'I hope this email finds you well')\n- 4 tight paragraphs: intro, skills/experience, why this company, CTA\n- Professional but warm tone\n- End with: Thank you for your time. I look forward to hearing from you.\nSincerely,\n${name}`;
+          const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=' + key;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: prompt }] }] })
+          });
+          const data = await res.json();
+          finalMail = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+          if (finalMail) wasAI = true;
+        } catch (e) {}
+      }
+
+      if (!finalMail) {
+        // High quality fallback — uses actual user's values
+        const skillStr = skills || 'relevant technical skills';
+        const colFrom  = college ? ` from ${college}` : '';
+        const achPara  = achievement ? `\n\nMost recently, ${achievement} — a project that demonstrated my ability to deliver real-world impact.` : '';
+        finalMail = `Dear Hiring Team,\n\nMy name is ${name}, and I am a ${degree} graduate${colFrom}. I am writing to express my strong interest in the ${role} position at ${company}.\n\nOver the past year, I have developed hands-on experience in ${skillStr}, applying these skills through practical projects that go beyond academic coursework.${achPara}\n\nI admire ${company}'s commitment to innovation and believe my background aligns well with the demands of this role. I am eager to bring my skills and energy to your team.\n\nI would welcome the opportunity to discuss my profile in a brief call. I have attached my resume for your consideration.\n\nThank you for your time. I look forward to hearing from you.\n\nSincerely,\n${name}\n${degree}${college ? ' | ' + college : ''}`;
+      }
+
+      bodyBox.textContent = finalMail;
+      document.getElementById('m-mailto').href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(finalMail)}`;
+      switchMTab('result');
+      showMToast(wasAI ? '✦ AI Email Generated!' : '✓ Email Ready to Send!');
+    }
+
+    function loadPreset(type) {
+      // Use user's typed values (fall back to generic placeholders, NOT hardcoded personal data)
+      const name    = document.getElementById('mb-name').value.trim()    || '[Your Name]';
+      const degree  = document.getElementById('mb-degree').value.trim()  || '[Your Degree]';
+      const college = document.getElementById('mb-college').value.trim() || '[Your College]';
+      const company = document.getElementById('mb-company').value.trim() || '[Target Company]';
+      const role    = document.getElementById('mb-role').value.trim()    || '[Target Role]';
+      const skills  = getSelectedSkills() || 'TypeScript, JavaScript, PostgreSQL';
+      const colLine = college && college !== '[Your College]' ? ` | ${college}` : '';
+      const colFrom = college && college !== '[Your College]' ? ` from ${college}` : '';
+
+      let subj = "", body = "";
+      if (type === 'sde') {
+        subj = `${role} Application — ${name}${colLine}`;
+        body = `Dear Hiring Team,\n\nMy name is ${name}, and I am a ${degree} graduate${colFrom}. I am reaching out to express my interest in the ${role} role at ${company}.\n\nOver the past year, I have worked on projects involving ${skills}, gaining hands-on experience in software development and building practical applications.\n\nI admire ${company}'s engineering culture and would love the opportunity to contribute my technical skills to your team.\n\nI would appreciate the chance to discuss my profile. I am happy to share my resume and project portfolio for your review.\n\nThank you for your time. I look forward to hearing from you.\n\nSincerely,\n${name}\n${degree}${colLine}`;
+      } else if (type === 'intern') {
+        subj = `Internship Application — ${name}${colLine}`;
+        body = `Dear Hiring Manager,\n\nMy name is ${name}, currently pursuing ${degree}${colFrom}. I am eager to apply for a software engineering internship at ${company}.\n\nI possess strong foundational skills in ${skills}, applied through hands-on projects and coursework. I have built full-stack applications and enjoy solving real engineering problems.\n\nI would love the opportunity to contribute to ${company}'s team and grow in a professional environment.\n\nThank you for your time and consideration.\n\nBest regards,\n${name}\n${degree}${colLine}`;
+      } else {
+        subj = `Professional Outreach — ${name}${colLine}`;
+        body = `Hi [Name],\n\nI hope you're having a great week! I came across your profile and admire your work at ${company}.\n\nAs a ${degree} graduate${colFrom} with experience in ${skills}, I am exploring ${role} opportunities. If your team is hiring or open to referrals, I would be deeply grateful for any guidance.\n\nThank you so much!\n\nBest regards,\n${name}\n${degree}${colLine}`;
+      }
+
+      document.getElementById('m-out-subj').value = subj;
+      const bodyBox = document.getElementById('m-out-body');
+      bodyBox.style.fontStyle = 'normal';
+      bodyBox.style.color = '';
+      bodyBox.textContent = body;
+      document.getElementById('m-mailto').href = `mailto:?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      switchMTab('result');
+      showMToast('⚡ Template Loaded!');
+    }
+
+    function copyMEmail() {
+      const subj = document.getElementById('m-out-subj').value;
+      const body = document.getElementById('m-out-body').textContent;
+      const fullText = `Subject: ${subj}\n\n${body}`;
+      navigator.clipboard.writeText(fullText).then(() => {
+        showMToast("📋 Copied to Clipboard!");
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Don't auto-load preset — let user fill their own info
+      switchMTab('build');
+    });
+  </script>
+</body>
+</html>

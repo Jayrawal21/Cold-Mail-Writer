@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="description" content="ColdMail.AI — Enterprise & Student AI Cold Email Architect powered by Gemini & Claude."/>
+  <title>ColdMail.AI — Hyper-Personalized AI Email Architect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Poppins:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css?v=999"/>
+</head>
+<body>
+
+<!-- Animated 3D Floating Professional Icons Layer -->
+<div class="floating-icons-layer">
+  <div class="float-3d-icon fi-1" title="Cold Mail">✉️</div>
+  <div class="float-3d-icon fi-2" title="Smart Pen">✍️</div>
+  <div class="float-3d-icon fi-3" title="Project Folders">📁</div>
+  <div class="float-3d-icon fi-4" title="AI Magic">✨</div>
+  <div class="float-3d-icon fi-5" title="Sent Envelope">📨</div>
+  <div class="float-3d-icon fi-6" title="Fountain Pen">✒️</div>
+  <div class="float-3d-icon fi-7" title="Document Files">📂</div>
+</div>
+
+<!-- Animated Cyber Background Canvas -->
+<canvas id="cyber-bg-canvas"></canvas>
+
+<div id="toast" class="toast"></div>
+
+<!-- ══ API KEY MODE BANNER ══════════════════════════ -->
+<div id="api-banner" class="api-key-banner" style="display:none">
+  <div class="apb-inner">
+    <span class="apb-icon">🔑</span>
+    <div class="apb-text">
+      <strong>Template Mode Active</strong>
+      <span>Add your free Gemini API key for real AI-personalized emails</span>
+    </div>
+    <button class="apb-btn" onclick="promptSetAPIKey()">Add API Key →</button>
+    <button class="apb-close" onclick="document.getElementById('api-banner').style.display='none'" title="Dismiss">✕</button>
+  </div>
+</div>
+
+<!-- ══ SUCCESS CELEBRATION OVERLAY ══════════════════ -->
+<div id="success-overlay" class="success-overlay" style="display:none">
+  <div class="sov-content">
+    <div class="sov-emoji">🎉</div>
+    <h2 class="sov-title">Your Email is Ready!</h2>
+    <p class="sov-sub">Personalized just for you. Ready to send.</p>
+    <div class="sov-badges" id="sov-badges"></div>
+    <button class="sov-dismiss" onclick="dismissSuccess()">View My Email →</button>
+  </div>
+</div>
+
+<!-- ══ PAGE 1 — LANDING ══════════════════════════ -->
+<div id="pg-land" class="page active">
+
+  <!-- 3D Animated Keyboard Background (Centered Stage) -->
+  <div class="keyboard-stage" aria-hidden="true">
+    <div class="keyboard-glow"></div>
+    <div class="keyboard-shell">
+      <div class="keyboard-header">
+        <span class="keyboard-brand"><span class="brand-dot"></span>coldmail / ai</span>
+        <span class="keyboard-status"><span class="status-light"></span>drafting signal</span>
+      </div>
+      <div class="keyboard-rows" id="keyboard-rows"></div>
+      <div class="keyboard-reflection"></div>
+    </div>
+    <div class="floating-key-icon floating-icon-1">✉</div>
+    <div class="floating-key-icon floating-icon-2">✍</div>
+    <div class="floating-key-icon floating-icon-3">📄</div>
+  </div>
+
+  <!-- Hero Content Centered Wrap -->
+  <div class="land-wrap">
+
+    <!-- Top Badge Row with Compact Eye-Tracking Doodle -->
+    <div class="land-header-row">
+      
+      <!-- Small Compact Eye-Tracking AI Doodle (No text above/below) -->
+      <div class="doodle-compact-card" id="doodle-mascot" title="Interactive AI Doodle — eyes track cursor!">
+        <svg class="doodle-svg" viewBox="0 0 180 200" width="65" height="72" aria-label="Interactive AI Doodle">
+          <defs>
+            <linearGradient id="doodle-body-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1e1b4b"/>
+              <stop offset="50%" stop-color="#312e81"/>
+              <stop offset="100%" stop-color="#0f172a"/>
+            </linearGradient>
+            <filter id="doodle-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+            </filter>
+          </defs>
+
+          <!-- Antenna -->
+          <line x1="90" y1="55" x2="90" y2="25" stroke="#ff6b2b" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="90" cy="18" r="8" fill="#10b981" filter="url(#doodle-glow)">
+            <animate attributeName="r" values="7;10;7" dur="1.5s" repeatCount="indefinite"/>
+          </circle>
+
+          <!-- Body -->
+          <rect x="25" y="55" width="130" height="115" rx="32" fill="url(#doodle-body-grad)" stroke="#ff6b2b" stroke-width="3.5"/>
+
+          <!-- Face Screen -->
+          <rect x="36" y="66" width="108" height="78" rx="22" fill="#030712" stroke="rgba(255,107,43,0.3)" stroke-width="2"/>
+
+          <!-- Left Eye Socket -->
+          <circle cx="65" cy="100" r="20" fill="#ffffff" stroke="#8b5cf6" stroke-width="3"/>
+          <!-- Left Pupil (Tracked) -->
+          <circle id="doodle-pupil-left" cx="65" cy="100" r="8" fill="#0f172a"/>
+          <circle id="doodle-shine-left" cx="62" cy="96" r="3" fill="#ffffff"/>
+
+          <!-- Right Eye Socket -->
+          <circle cx="115" cy="100" r="20" fill="#ffffff" stroke="#8b5cf6" stroke-width="3"/>
+          <!-- Right Pupil (Tracked) -->
+          <circle id="doodle-pupil-right" cx="115" cy="100" r="8" fill="#0f172a"/>
+          <circle id="doodle-shine-right" cx="112" cy="96" r="3" fill="#ffffff"/>
+
+          <!-- Smile Curve -->
+          <path id="doodle-mouth" d="M 72 128 Q 90 142 108 128" fill="none" stroke="#ff6b2b" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Rosy Cheeks -->
+          <circle cx="48" cy="122" r="7" fill="rgba(255, 107, 43, 0.45)"/>
+          <circle cx="132" cy="122" r="7" fill="rgba(255, 107, 43, 0.45)"/>
+        </svg>
+      </div>
+
+      <div class="land-badge"><span class="badge-dot"></span>AI‑POWERED · FREE · INSTANT</div>
+    </div>
+
+    <!-- TitleBloom: hover each letter -->
+    <div class="title-wrap" id="title-wrap">
+      <h1 class="hero-title" id="hero-title"></h1>
+      <div class="title-underline"><span></span><span></span><span></span></div>
+    </div>
+
+    <p class="land-tagline">Emails that actually get replies.</p>
+
+    <!-- Rotating Quote -->
+    <div class="quote-box" id="quote-box">
+      <span class="quote-mark">"</span>
+      <span id="quote-text">Your network is your net worth.</span>
+      <span class="quote-mark">"</span>
+      <span id="quote-author" class="quote-author">— Porter Gale</span>
+    </div>
+
+    <!-- Generate Button -->
+    <button id="land-cta" class="generate-button btn-solar-heat" onclick="startGenerate()">
+      <span class="gen-icon">✦</span>
+      <span class="gen-label">Generate My Email</span>
+      <span class="gen-arrow">→</span>
+    </button>
+
+    <div class="land-secondary-row">
+      <button class="btn-solar-heat land-sec-btn" onclick="showHistory()">📚 Email History</button>
+    </div>
+
+    <div class="land-stats">
+      <div class="lst"><span class="lst-n">80+</span><span class="lst-l">SKILLS TO PICK</span></div>
+      <div class="lst-sep"></div>
+      <div class="lst"><span class="lst-n">7</span><span class="lst-l">EMAIL TONES</span></div>
+      <div class="lst-sep"></div>
+      <div class="lst"><span class="lst-n">100%</span><span class="lst-l">FREE FOREVER</span></div>
+    </div>
+
+    <p class="pg-footer">Made with 🔥 by <strong>JAYKUMAR RAWAL</strong></p>
+  </div>
+</div>
+
+<!-- ══ PAGE 2 — FORM ═════════════════════════════ -->
+<div id="pg-form" class="page">
+  <div class="form-shell">
+    <div class="form-nav">
+      <button class="fnav-btn" onclick="navTo('pg-land')">← Home</button>
+      <span class="fnav-logo">✉ ColdMail.AI</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="fnav-steps">
+          <div id="fsd1" class="fsd active">1</div><div id="fsl1" class="fsl"></div>
+          <div id="fsd2" class="fsd">2</div><div id="fsl2" class="fsl"></div>
+          <div id="fsd3" class="fsd">3</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1 -->
+    <div id="fst1" class="fstep active">
+      <div class="fst-hd"><span class="fst-moji">👤</span><h2>About You</h2><p>Tell us who you are</p></div>
+      <div class="ffields">
+        <div class="ff" id="ff-name">
+          <label>YOUR FULL NAME <span class="req">*</span></label>
+          <input id="f-name" type="text" placeholder="e.g. Jaykumar Rawal" onkeydown="enterNext(event,'f-email')" oninput="fValid(this,'ff-name')"/>
+          <div class="ff-bar"></div>
+        </div>
+        <div class="ff" id="ff-email">
+          <label>YOUR EMAIL <span class="opt">(optional)</span></label>
+          <input id="f-email" type="email" placeholder="yourname@gmail.com" onkeydown="enterNext(event,'f-degree')"/>
+          <div class="ff-bar"></div>
+        </div>
+        <div class="ff ac-wrap" id="ff-degree">
+          <label>DEGREE <span class="req">*</span></label>
+          <input id="f-degree" type="text" placeholder="e.g. B.Tech, MBA…" autocomplete="off"
+            oninput="showAC('acd-degree',filterList(this.value,DEGREES));fValid(this,'ff-degree')"
+            onfocus="showAC('acd-degree',filterList(this.value,DEGREES))"
+            onblur="delayHide('acd-degree')" onkeydown="acKey(event,'acd-degree','f-spec')"/>
+          <div class="ff-bar"></div><div id="acd-degree" class="ac-drop"></div>
+          <div class="quick-pills">
+            <span class="qpill" onclick="selectQuickVal('f-degree','ff-degree','B.Tech')">B.Tech</span>
+            <span class="qpill" onclick="selectQuickVal('f-degree','ff-degree','B.E.')">B.E.</span>
+            <span class="qpill" onclick="selectQuickVal('f-degree','ff-degree','B.Sc')">B.Sc</span>
+            <span class="qpill" onclick="selectQuickVal('f-degree','ff-degree','BCA')">BCA</span>
+            <span class="qpill" onclick="selectQuickVal('f-degree','ff-degree','M.Tech')">M.Tech</span>
+            <span class="qpill" onclick="selectQuickVal('f-degree','ff-degree','MBA')">MBA</span>
+            <span class="qpill" onclick="selectQuickVal('f-degree','ff-degree','MCA')">MCA</span>
+            <span class="qpill" onclick="selectQuickVal('f-degree','ff-degree','Ph.D.')">Ph.D.</span>
+          </div>
+        </div>
+        <div class="ff ac-wrap" id="ff-spec">
+          <label>SPECIALIZATION <span class="req">*</span></label>
+          <input id="f-spec" type="text" placeholder="e.g. CSE, AIDS, MBA – Finance…" autocomplete="off"
+            oninput="showAC('acd-spec',filterList(this.value,SPECS));fValid(this,'ff-spec')"
+            onfocus="showAC('acd-spec',filterList(this.value,SPECS))"
+            onblur="delayHide('acd-spec')" onkeydown="acKey(event,'acd-spec','f-college')"/>
+          <div class="ff-bar"></div><div id="acd-spec" class="ac-drop"></div>
+          <div class="quick-pills">
+            <span class="qpill" onclick="selectQuickVal('f-spec','ff-spec','Computer Science & Engineering')">CSE</span>
+            <span class="qpill" onclick="selectQuickVal('f-spec','ff-spec','Artificial Intelligence & Data Science')">AI & DS</span>
+            <span class="qpill" onclick="selectQuickVal('f-spec','ff-spec','Information Technology')">IT</span>
+            <span class="qpill" onclick="selectQuickVal('f-spec','ff-spec','Electronics & Communication (ECE)')">ECE</span>
+            <span class="qpill" onclick="selectQuickVal('f-spec','ff-spec','Data Analytics / Data Science')">Data Science</span>
+            <span class="qpill" onclick="selectQuickVal('f-spec','ff-spec','Finance & Financial Markets')">Finance</span>
+            <span class="qpill" onclick="selectQuickVal('f-spec','ff-spec','Cyber Security & Digital Forensics')">Cyber Security</span>
+          </div>
+        </div>
+
+        <div class="ff" id="ff-college">
+          <label>COLLEGE <span class="opt">(optional)</span></label>
+          <input id="f-college" type="text" placeholder="e.g. IIT Bombay, VIT Pune…" onkeydown="enterNext(event,'f-company')"/>
+          <div class="ff-bar"></div>
+        </div>
+      </div>
+      <button class="fnext-btn btn-solar-heat" onclick="goFStep(2)">
+        Next — Email Details →
+      </button>
+    </div>
+
+    <!-- LIVE SUBJECT PREVIEW -->
+    <div id="subj-preview-row" class="subj-preview-row" style="display:none">
+      <span class="sprev-lbl">📧 Subject Preview:</span>
+      <span id="subj-preview-val" class="sprev-val">—</span>
+    </div>
+
+    <!-- STEP 2 -->
+    <div id="fst2" class="fstep">
+      <div class="fst-hd"><span class="fst-moji">🎯</span><h2>Email Details</h2><p>Where is this email going?</p></div>
+      <div class="ffields">
+        <div class="ff" id="ff-company">
+          <label>COMPANY <span class="req">*</span></label>
+          <input id="f-company" type="text" placeholder="e.g. Google, Infosys, TCS…" onkeydown="enterNext(event,'f-jobtitle')" oninput="fValid(this,'ff-company')"/>
+          <div class="ff-bar"></div>
+        </div>
+        <div class="ff ac-wrap" id="ff-jobtitle">
+          <label>ROLE / JOB TITLE <span class="req">*</span></label>
+          <input id="f-jobtitle" type="text" placeholder="e.g. Software Engineer, HR Intern…" autocomplete="off"
+            oninput="showAC('acd-jobtitle',filterList(this.value,ROLES));fValid(this,'ff-jobtitle')"
+            onfocus="showAC('acd-jobtitle',filterList(this.value,ROLES))"
+            onblur="delayHide('acd-jobtitle')" onkeydown="acKey(event,'acd-jobtitle','f-recname')"/>
+          <div class="ff-bar"></div><div id="acd-jobtitle" class="ac-drop"></div>
+          <div class="quick-pills">
+            <span class="qpill" onclick="selectQuickVal('f-jobtitle','ff-jobtitle','Software Development Engineer (SDE)')">SDE</span>
+            <span class="qpill" onclick="selectQuickVal('f-jobtitle','ff-jobtitle','Frontend Developer')">Frontend</span>
+            <span class="qpill" onclick="selectQuickVal('f-jobtitle','ff-jobtitle','Backend Developer')">Backend</span>
+            <span class="qpill" onclick="selectQuickVal('f-jobtitle','ff-jobtitle','Full Stack Developer')">Full Stack</span>
+            <span class="qpill" onclick="selectQuickVal('f-jobtitle','ff-jobtitle','Data Scientist')">Data Scientist</span>
+            <span class="qpill" onclick="selectQuickVal('f-jobtitle','ff-jobtitle','AI / ML Engineer')">AI/ML</span>
+            <span class="qpill" onclick="selectQuickVal('f-jobtitle','ff-jobtitle','UI/UX Designer')">UI/UX</span>
+          </div>
+        </div>
+
+        <div class="ff" id="ff-recname">
+          <label>RECIPIENT NAME <span class="opt">(optional)</span></label>
+          <input id="f-recname" type="text" placeholder="e.g. Mr. Sharma, Hiring Team…" onkeydown="enterNext(event,'f-purpose')"/>
+          <div class="ff-bar"></div>
+        </div>
+        <div class="ff" id="ff-purpose">
+          <label>EMAIL PURPOSE</label>
+          <select id="f-purpose">
+            <option value="internship">Apply for Internship</option>
+            <option value="full-time job">Apply for Full-Time Job</option>
+            <option value="campus placement">Campus Placement Inquiry</option>
+            <option value="networking">Professional Networking</option>
+            <option value="mentorship">Request Mentorship</option>
+            <option value="freelance">Freelance / Contract Project</option>
+            <option value="research">Research Collaboration</option>
+          </select>
+          <div class="ff-bar"></div>
+        </div>
+        <div class="ff" id="ff-achievement">
+          <label>KEY ACCOMPLISHMENT <span class="opt">(optional — highly recommended!)</span></label>
+          <input id="f-achievement" type="text" placeholder="e.g. Built an AI app with 1k users, Smart India Hackathon finalist…"/>
+          <div class="ff-bar"></div>
+        </div>
+        <div class="ff">
+          <label>EMAIL TONE</label>
+          <div class="tone-row">
+            <button class="tp active" data-tone="professional" onclick="pickTone(this)">🎩 Pro</button>
+            <button class="tp" data-tone="confident" onclick="pickTone(this)">💪 Bold</button>
+            <button class="tp" data-tone="friendly" onclick="pickTone(this)">😊 Friendly</button>
+            <button class="tp" data-tone="concise" onclick="pickTone(this)">⚡ Concise</button>
+            <button class="tp" data-tone="enthusiastic" onclick="pickTone(this)">🚀 Hyped</button>
+          </div>
+        </div>
+      </div>
+      <div class="fstep-btns">
+        <button class="fback-btn" onclick="goFStep(1)">← Back</button>
+        <button class="btn-solar-heat fnext-btn" style="flex:1;margin-top:0" onclick="goFStep(3)">
+          Next — Skills →
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div id="fst3" class="fstep">
+      <div class="fst-hd"><span class="fst-moji">🛠️</span><h2>Your Skills</h2><p>Type or tap to add your skills</p></div>
+      <div class="ff ac-wrap" id="ff-skills" style="margin-bottom:10px">
+        <label>SEARCH SKILLS <span class="req">*</span></label>
+        <input id="f-skill-search" type="text" placeholder="Type Python, React, SEO…" autocomplete="off"
+          oninput="searchSkills(this.value)" onfocus="searchSkills(this.value)"
+          onblur="delayHide('acd-skills')" onkeydown="if(event.key==='Escape')hideAC('acd-skills')"/>
+        <div class="ff-bar"></div><div id="acd-skills" class="ac-drop"></div>
+      </div>
+      <div id="sel-chips" class="sel-chips"></div>
+      <div class="chips-section">
+        <div class="cg"><span class="cg-lbl">💻 Technical</span><div class="cg-row" id="cr-tech"></div></div>
+        <div class="cg"><span class="cg-lbl">🎨 Design</span><div class="cg-row" id="cr-design"></div></div>
+        <div class="cg"><span class="cg-lbl">📊 Business</span><div class="cg-row" id="cr-biz"></div></div>
+      </div>
+      <div class="fstep-btns" style="margin-top:14px">
+        <button class="fback-btn" onclick="goFStep(2)">← Back</button>
+        <button class="fgen-btn btn-solar-heat" onclick="doGenerate()">
+          <span class="fgen-star">✦</span> Generate Email
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE 3 — RESULT: ENVELOPE ANIMATION ═══════════════════════════ -->
+<div id="pg-result" class="page page-result-full">
+
+  <!-- TOP NAV BAR -->
+  <div class="res-topbar">
+    <button class="fnav-btn" onclick="startOver()">← Edit</button>
+    <span class="fnav-logo">✉ ColdMail.AI</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="rs-status"><div id="rs-dot" class="rs-dot"></div><span id="rs-lbl">Generating…</span></div>
+    </div>
+  </div>
+
+  <!-- ENVELOPE ANIMATION STAGE (shows while loading) -->
+  <div id="env-stage" class="env-stage">
+    <div class="env-wrap" id="env-wrap">
+      <!-- Envelope Body -->
+      <div class="env-body">
+        <div class="env-bottom-tri"></div>
+        <!-- Left & Right flaps -->
+        <div class="env-side-l"></div>
+        <div class="env-side-r"></div>
+        <!-- Back flap (sealed line) -->
+        <div class="env-back-flap"></div>
+        <!-- TOP FLAP (animates open) -->
+        <div class="env-top-flap" id="env-top-flap">
+          <div class="env-flap-inner"></div>
+        </div>
+        <!-- Stamp -->
+        <div class="env-stamp">✦</div>
+        <!-- Postmark lines -->
+        <div class="env-postmark">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+      <!-- Letter rising from envelope -->
+      <div class="env-letter" id="env-letter">
+        <div class="letter-lines">
+          <div class="ll"></div><div class="ll ll2"></div><div class="ll ll3"></div>
+          <div class="ll ll4"></div><div class="ll ll5"></div>
+        </div>
+        <div class="letter-logo">✉</div>
+      </div>
+    </div>
+    <p class="env-status-txt" id="env-status-txt">Crafting your cold email…</p>
+    <div class="gd env-dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <!-- EMAIL LETTER CARD (hidden until generated) -->
+  <div id="email-letter-card" class="email-letter-card" style="display:none">
+
+    <!-- Letter paper header -->
+    <div class="elc-header">
+      <div class="elc-header-left">
+        <div class="elc-brand">✉ ColdMail.AI</div>
+        <div class="elc-meta" id="elc-meta">Generated · <span id="elc-date"></span></div>
+      </div>
+      <div class="elc-seal">DELIVERED ✓</div>
+    </div>
+
+    <!-- Email Quality Metadata Badge -->
+    <div id="email-quality-bar" class="email-quality-bar" style="display:none">
+      <span class="eqb-tag" id="eqb-words">📝 — words</span>
+      <span class="eqb-sep">·</span>
+      <span class="eqb-tag" id="eqb-read">⏱ ~— sec read</span>
+      <span class="eqb-sep">·</span>
+      <span class="eqb-tag" id="eqb-tone">🎯 — tone</span>
+      <span class="eqb-sep">·</span>
+      <span class="eqb-tag eqb-ai" id="eqb-source">✦ AI Generated</span>
+    </div>
+
+    <!-- Horizontal rule (perforation style) -->
+    <div class="elc-perf"></div>
+
+    <!-- Subject line -->
+    <div class="elc-subject-row" id="elc-subject-row" style="display:none">
+      <span class="elc-subj-lbl">RE:</span>
+      <span id="elc-subj-val" class="elc-subj-val"></span>
+      <button class="elc-copy-subj" onclick="copySubject()">Copy</button>
+    </div>
+
+    <!-- Email body scrollable -->
+    <div id="elc-body" class="elc-body"></div>
+
+    <!-- Action row -->
+    <div id="result-actions" class="elc-actions" style="display:none">
+      <button id="r-copy-btn" class="ra btn-solar-heat primary" onclick="copyEmail()">📋 Copy Email</button>
+      <button class="ra btn-solar-heat" onclick="saveReceiptEffect()">💾 Save Receipt</button>
+      <button class="ra btn-solar-heat" onclick="printReceiptEffect()">🖨 Print</button>
+      <button class="ra btn-solar-heat" onclick="openMailClient()">📨 Open in Mail</button>
+      <button class="ra btn-solar-heat" onclick="showHistory()">📚 History</button>
+      <button class="ra ghost" onclick="startOver()">✨ New Email</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ THERMAL PRINT RECEIPT OVERLAY EFFECT MODAL ══════════════════ -->
+<div id="receipt-modal-overlay" class="receipt-overlay" onclick="if(event.target===this)closeReceiptModal()">
+  <div class="receipt-modal-card">
+    <div class="thermal-feed-slot">
+      <div class="slot-light"></div>
+      <span>PRINTING THERMAL RECEIPT DOCUMENT...</span>
+    </div>
+    <div id="receipt-printable-card" class="receipt-ticket-card">
+      <div class="receipt-header">
+        <div class="rc-top-row">
+          <div class="rc-brand">✉ COLDMAIL.AI</div>
+          <div class="rc-seal">OFFICIAL GENERATED RECEIPT ✓</div>
+        </div>
+        <div class="rc-meta-row">
+          <span>TXN ID: <strong id="rc-txnid">#CM-2026-9842</strong></span>
+          <span>DATE: <strong id="rc-date">SEP 04, 2026</strong></span>
+        </div>
+      </div>
+      <div class="rc-divider"></div>
+      <div class="rc-info-grid">
+        <div class="rc-info-item"><span class="rc-lbl">CANDIDATE:</span><strong id="rc-user-name">—</strong></div>
+        <div class="rc-info-item"><span class="rc-lbl">TARGET COMPANY:</span><strong id="rc-company">—</strong></div>
+        <div class="rc-info-item"><span class="rc-lbl">ROLE:</span><strong id="rc-role">—</strong></div>
+        <div class="rc-info-item"><span class="rc-lbl">TONE:</span><strong id="rc-tone">—</strong></div>
+      </div>
+      <div class="rc-email-preview">
+        <strong id="rc-subj-val" style="display:block;margin-bottom:6px;color:var(--or-l)">Subject: —</strong>
+        <div id="rc-body-val" style="white-space:pre-wrap;font-size:13px;line-height:1.6;color:var(--text)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HISTORY MODAL ═════════════════════════════ -->
+<div id="history-overlay" class="history-overlay" onclick="closeHistory()"></div>
+<div id="history-modal" class="history-modal">
+  <div class="hm-shell">
+    <div class="hm-header"><h3>📚 Email History</h3><button class="hm-close" onclick="closeHistory()">✕</button></div>
+    <div id="hm-list" class="hm-list"></div>
+    <div class="hm-footer"><button class="btn-solar-heat hm-clear-btn" onclick="clearHistory()">🗑 Clear All</button></div>
+  </div>
+</div>
+
+<script src="config.js?v=9"></script>
+<script src="app.js?v=9"></script>
+</body>
+</html>
